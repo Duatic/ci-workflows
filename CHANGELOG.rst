@@ -2,6 +2,10 @@
 Changelog
 ^^^^^^^^^
 
+2.11.1 (2026-11-30)
+-------------------
+* fix(release): fail the tag run when a package does not build (#98)
+
 2.11.0 (2026-11-27)
 -------------------
 * feat(release): keep chosen commit types in a changelog release (#95)
