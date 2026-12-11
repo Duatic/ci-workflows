@@ -62,6 +62,13 @@ same for a repository that is not itself a ROS package, versioned by its `v<vers
 |---|---|---|
 | `CI_PAT` | no | PAT used to clone private upstream dependencies from a `repos.list` file at the repo root. Pass via `secrets: inherit`; omit entirely for public-only repos. |
 
+| Variable | Required | Description |
+|---|---|---|
+| `CI_COLCON_PARALLEL_WORKERS` | no | Packages the build step compiles at once (`colcon build --parallel-workers`). Unset, colcon builds as many packages as the runner has cores. |
+| `CI_MAKE_JOBS` | no | Compile jobs per package (`MAKEFLAGS=-j<n>` and `CMAKE_BUILD_PARALLEL_LEVEL`). Unset, each package uses every core. |
+
+Set them as repository or organization variables where the build runs out of memory on its runner: the compilers running at once are the two multiplied. The build step prints the values it uses.
+
 What's **not** an input, because it's derived or auto-detected rather than repo-specific config:
 - **Dependencies** - each distro builds and tests on the repo's ci image from the
   [image factory](https://github.com/Duatic/duatic_ros2_docker_images), the same pipeline as the nightly
