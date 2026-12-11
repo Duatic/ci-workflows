@@ -2,6 +2,10 @@
 Changelog
 ^^^^^^^^^
 
+2.12.0 (2026-12-11)
+-------------------
+* feat(ci): bound the build step through repository or organization variables (#100)
+
 2.11.1 (2026-11-30)
 -------------------
 * fix(release): fail the tag run when a package does not build (#98)
