@@ -77,6 +77,8 @@ jobs:
       - name: Build and test
         env:
           IMAGE: ${{ steps.image.outputs.image }}
+          COLCON_PARALLEL_WORKERS: ${{ vars.CI_COLCON_PARALLEL_WORKERS }}
+          MAKE_JOBS: ${{ vars.CI_MAKE_JOBS }}
         run: |
           # Mounted where duatic-with-github-auth reads the build secret, for clones the build makes.
           token="$RUNNER_TEMP/git_auth_token"
@@ -111,14 +113,20 @@ jobs:
           fi
           # The image's entrypoint sets up the robot's ROS environment over the prebuilt stack.
           # The image resolves dependencies leniently; CI holds the robot image's gate.
-          # colcon bounds packages only, so concurrent compilers is workers times make jobs.
+          # Unset, colcon builds nproc packages at once with make -j$(nproc) each.
+          limits=()
+          if [ -n "$MAKE_JOBS" ]; then
+            limits+=(-e "MAKEFLAGS=-j$MAKE_JOBS" -e "CMAKE_BUILD_PARALLEL_LEVEL=$MAKE_JOBS")
+          fi
+          echo "build limits: workers=${COLCON_PARALLEL_WORKERS:-default} make jobs=${MAKE_JOBS:-default}"
           docker run --rm -v "$token:/run/secrets/GIT_AUTH_TOKEN:ro" \
             -v "$PWD/.ccache:/ccache" -e CCACHE_DIR=/ccache \
-            -e MAKEFLAGS=-j1 -e CMAKE_BUILD_PARALLEL_LEVEL=1 \
+            -e COLCON_PARALLEL_WORKERS "${limits[@]}" \
             -v "$PWD/src/$REPO:/ws/src/$REPO" -w /ws "$IMAGE" bash -c '
             set -e
             duatic-deps --gate
-            duatic-with-github-auth colcon build --mixin ccache --parallel-workers 4
+            duatic-with-github-auth colcon build --mixin ccache \
+              ${COLCON_PARALLEL_WORKERS:+--parallel-workers "$COLCON_PARALLEL_WORKERS"}
             colcon test
             colcon test-result --verbose'
 
