@@ -336,7 +336,12 @@ jobs:
           shopt -s nullglob
           src="$PWD/distros"
           mkdir out && cd out
-          git init -q -b badges
+          # A repository with SHA-256 object names, whose commits have 64 characters, takes no push from a SHA-1 clone
+          if [ "${#GITHUB_SHA}" -eq 64 ]; then
+            git init -q -b badges --object-format=sha256
+          else
+            git init -q -b badges
+          fi
           git remote add origin "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           # Build on the existing branch so badges of distros not built this run are kept
           if git fetch -q --depth=1 origin badges; then git reset -q --hard FETCH_HEAD; fi
