@@ -40,6 +40,11 @@ on:
         default: ''
         required: false
         type: string
+      scheduled:
+        description: 'Run the nightly-only work (deleting old ci images), for a run started by an external scheduler.'
+        default: false
+        required: false
+        type: boolean
 
 jobs:
   ci:
@@ -52,6 +57,7 @@ jobs:
       extra_distros: ${{ inputs.extra_distros }}
       # Every distro reports its own result, so one failing leg cannot hide the others' badges.
       gated: false
+      scheduled: ${{ inputs.scheduled }}
       runner: ${{ inputs.runner }}
       runner_arm64: ${{ inputs.runner_arm64 }}
       architectures: ${{ inputs.architectures }}

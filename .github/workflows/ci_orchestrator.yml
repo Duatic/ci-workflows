@@ -11,7 +11,8 @@ name: CI orchestrator
 #   - a push or pull request that changes only files matching paths_ignore (docs by default)
 #     skips the build and test legs; they report as skipped, which passes required checks
 #   - so does one that changes nothing but changelogs and package versions, as a release does
-#   - a scheduled run deletes the repository's ci images built before today, which no run reuses
+#   - a scheduled run (the schedule event or `scheduled`) deletes the repository's ci images built
+#     before today, which no run reuses
 #   - a push to the default branch does not build a tree that already passed in the last 24 hours
 #
 # Consumers only choose: their schedule cron, whether they have a CI_PAT secret, and
@@ -35,6 +36,11 @@ on:
       gated:
         description: 'Run the secondary distros only once the primary distro succeeded. false runs every distro at once.'
         default: true
+        required: false
+        type: boolean
+      scheduled:
+        description: 'Run the nightly-only work (deleting old ci images), for a run started by an external scheduler.'
+        default: false
         required: false
         type: boolean
       architectures:
@@ -271,7 +277,7 @@ jobs:
   # A ci image's key holds the day it was built, so one built before today is never reused.
   prune:
     name: Prune ci images
-    if: ${{ github.event_name == 'schedule' }}
+    if: ${{ github.event_name == 'schedule' || inputs.scheduled }}
     runs-on: ${{ inputs.runner }}
     continue-on-error: true
     permissions:
