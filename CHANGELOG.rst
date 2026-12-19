@@ -2,6 +2,10 @@
 Changelog
 ^^^^^^^^^
 
+2.12.1 (2026-12-18)
+-------------------
+* fix(ci): push the status badges from a clone in the repository's object format (#102)
+
 2.12.0 (2026-12-11)
 -------------------
 * feat(ci): bound the build step through repository or organization variables (#100)
