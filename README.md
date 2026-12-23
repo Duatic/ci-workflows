@@ -52,6 +52,7 @@ same for a repository that is not itself a ROS package, versioned by its `v<vers
 | `ros_distro` | no | `all` | `all` runs the full gated matrix (jazzy, then kilted/lyrical/rolling once jazzy succeeds); a single distro name (e.g. `kilted`) builds only that one. |
 | `extra_distros` | no | `''` | Opt-in: comma-separated distros added to the secondary distros of the `all` matrix, e.g. `humble` for repos that still support it. |
 | `gated` | no | `true` | Run the secondary distros only once jazzy succeeded on the same architecture. `false` runs every distro at once, as the nightly orchestrator does. |
+| `scheduled` | no | `false` | Treat the run as the nightly run, as the `schedule` event does: delete the repo's ci images built before today. For a nightly started by `workflow_dispatch` from an external scheduler. |
 | `architectures` | no | `'["amd64","arm64"]'` | JSON list of the architectures every distro builds and tests on, each natively on its own runner and ci image. Private repositories without a self-hosted arm64 runner pass `'["amd64"]'`: hosted minutes are billed for them. |
 | `runner` | no | `ubuntu-latest` | Runner label(s) for the amd64 legs and every other job, e.g. `self-hosted`. |
 | `runner_arm64` | no | `ubuntu-24.04-arm` | Runner label(s) for the arm64 legs. |
@@ -148,6 +149,7 @@ to a lean one when the workspace does not compile.
 | `runner_arm64` | no | `ubuntu-24.04-arm` | Runner label(s) for the arm64 CI legs and image builds. |
 | `architectures` | no | `'["amd64","arm64"]'` | JSON list of the architectures CI tests and the images build for. |
 | `extra_distros` | no | `''` | Comma-separated distros to test and build besides the default set when `ros_distro` is empty, e.g. `humble`. |
+| `scheduled` | no | `false` | Passed on to `ci_orchestrator.yml`: treat the run as the nightly run, as the `schedule` event does. |
 
 Secrets come through `secrets: inherit`: `CI_PAT` for CI, and `GH_PAT`, `DOCKERHUB_USERNAME` and
 `DOCKERHUB_TOKEN` for the images. The repo's `ci.yml` keeps its `pull_request` and `push` triggers
@@ -549,7 +551,7 @@ remains callable for repositories not yet moved to these.
 ## Requirements on consumer repos
 - Repos using a private-dependency PAT must have a secret available (repo or org level) and pass `secrets: inherit`.
 - Repos grant `packages: write` to the CI job, which pushes each distro's ci image to ghcr.io for the test job to pull. A pull request from a fork cannot push it, so its CI fails unless a ci image with the same key is already published.
-- Repos keep a schedule, on `ci_orchestrator.yml` or `reusable_nightly_orchestrator.yml`: a scheduled run deletes the repo's ci images built before today, and nothing else does.
+- Repos run `ci_orchestrator.yml` or `reusable_nightly_orchestrator.yml` nightly, from a `schedule` or a `workflow_dispatch` passing `scheduled: true`: a scheduled run deletes the repo's ci images built before today, and nothing else does.
 - Repos whose CI workflow sets `permissions` must grant `actions: read` and `pull-requests: read`, or every push to the default branch builds.
 - Repos opting into `claude_review.yml` must have their own `CLAUDE_CODE_OAUTH_TOKEN` (or `ANTHROPIC_API_KEY`) repo secret and pass `secrets: inherit`.
 - Repos releasing through a prepare workflow must have the release App's `RELEASE_APP_ID` and `RELEASE_APP_PRIVATE_KEY` available and pass `secrets: inherit`. A repository that organization secrets do not reach holds them as repository secrets.
