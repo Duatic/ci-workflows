@@ -2,6 +2,10 @@
 Changelog
 ^^^^^^^^^
 
+2.13.0 (2026-12-28)
+-------------------
+* feat(orchestrator): take a scheduled input for externally started nightly runs (#104)
+
 2.12.1 (2026-12-18)
 -------------------
 * fix(ci): push the status badges from a clone in the repository's object format (#102)
