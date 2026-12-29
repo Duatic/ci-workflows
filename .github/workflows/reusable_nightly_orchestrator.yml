@@ -45,6 +45,11 @@ on:
         default: false
         required: false
         type: boolean
+      post_test_command:
+        description: 'Passed on to ci_orchestrator.yml: a shell command each CI leg runs after its tests pass.'
+        default: ''
+        required: false
+        type: string
 
 jobs:
   ci:
@@ -61,6 +66,7 @@ jobs:
       runner: ${{ inputs.runner }}
       runner_arm64: ${{ inputs.runner_arm64 }}
       architectures: ${{ inputs.architectures }}
+      post_test_command: ${{ inputs.post_test_command }}
     secrets: inherit
 
   image:

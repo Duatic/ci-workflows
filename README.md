@@ -58,6 +58,7 @@ same for a repository that is not itself a ROS package, versioned by its `v<vers
 | `runner_arm64` | no | `ubuntu-24.04-arm` | Runner label(s) for the arm64 legs. |
 | `devtools_ref` | no | `''` | Opt-in: take `.pre-commit-config.yaml` from this `duatic_devtools` revision, e.g. `v1`, instead of the copy in the calling repository. |
 | `paths_ignore` | no | docs and images | Comma-separated shell patterns (`*` also matches `/`). A push or pull request that changes only matching files skips building and testing; the skipped legs pass required checks. The default covers `*.md`, `docs/*`, `LICENSE*`, images and the issue and pull request templates. |
+| `post_test_command` | no | `''` | Opt-in: a shell command each leg runs once its tests pass, in the repository's directory inside the ci image, with the built workspace sourced. It runs under `bash -e`, so any failing line fails the leg. For checks that need the built packages, such as validating installed configuration files. |
 
 | Secret | Required | Description |
 |---|---|---|
@@ -150,6 +151,7 @@ to a lean one when the workspace does not compile.
 | `architectures` | no | `'["amd64","arm64"]'` | JSON list of the architectures CI tests and the images build for. |
 | `extra_distros` | no | `''` | Comma-separated distros to test and build besides the default set when `ros_distro` is empty, e.g. `humble`. |
 | `scheduled` | no | `false` | Passed on to `ci_orchestrator.yml`: treat the run as the nightly run, as the `schedule` event does. |
+| `post_test_command` | no | `''` | Passed on to `ci_orchestrator.yml`: a shell command each CI leg runs once its tests pass. |
 
 Secrets come through `secrets: inherit`: `CI_PAT` for CI, and `GH_PAT`, `DOCKERHUB_USERNAME` and
 `DOCKERHUB_TOKEN` for the images. The repo's `ci.yml` keeps its `pull_request` and `push` triggers
