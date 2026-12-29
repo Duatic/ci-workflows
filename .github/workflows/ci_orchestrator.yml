@@ -68,6 +68,11 @@ on:
         default: '*.md,docs/*,LICENSE*,*.png,*.jpg,*.jpeg,*.svg,.github/ISSUE_TEMPLATE/*,.github/pull_request_template.md'
         required: false
         type: string
+      post_test_command:
+        description: 'Shell command each leg runs after its tests pass, in the repository''s directory with the built workspace sourced. It runs under bash -e, and a non-zero exit fails the leg.'
+        default: ''
+        required: false
+        type: string
     secrets:
       CI_PAT:
         description: 'Optional PAT used to clone private upstream dependencies listed in a repos.list workspace file.'
@@ -214,6 +219,7 @@ jobs:
       arch: ${{ matrix.arch }}
       runner: ${{ inputs.runner }}
       runner_arm64: ${{ inputs.runner_arm64 }}
+      post_test_command: ${{ inputs.post_test_command }}
     secrets: inherit
 
   primary-arm64:
